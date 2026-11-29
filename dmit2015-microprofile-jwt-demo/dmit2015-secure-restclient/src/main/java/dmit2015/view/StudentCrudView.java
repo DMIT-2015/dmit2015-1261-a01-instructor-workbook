@@ -3,12 +3,17 @@ package dmit2015.view;
 import dmit2015.model.Student;
 import dmit2015.service.StudentService;
 import jakarta.annotation.PostConstruct;
+import jakarta.faces.application.FacesMessage;
+import jakarta.faces.context.ExternalContext;
+import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
+import jakarta.ws.rs.WebApplicationException;
 import lombok.Getter;
 import lombok.Setter;
 import net.datafaker.Faker;
+import org.omnifaces.util.Faces;
 import org.omnifaces.util.Messages;
 import org.primefaces.PrimeFaces;
 
@@ -61,13 +66,33 @@ public class StudentCrudView implements Serializable {
      * </f:metadata>
      */
 //    @PostConstruct
+
     public void init() {
         try {
             students = studentService.getAllStudents();
+
+        } catch (WebApplicationException e) {
+            int status = e.getResponse().getStatus();
+
+            if (status == 401) {
+                // Access token is unusable: clear session and return to login.
+                Messages.addFlashGlobalWarn("Your session has expired. Please log in again.");
+                Faces.invalidateSession();
+                Faces.redirect("login.xhtml");
+
+            } else if (status == 403) {
+                // Keep the valid session and display the access-denied message.
+                Messages.addGlobalError("Access denied. You do not have permission.");
+
+            } else {
+                Messages.addGlobalError("REST API error: HTTP {0}", status);
+            }
+
         } catch (Exception e) {
-            Messages.addGlobalError("Error getting students {0}", e.getMessage());
+            Messages.addGlobalError("Error getting students: {0}", e.getMessage());
         }
     }
+
 
     /**
      * Event handler for the New button on the Faces crud page.
