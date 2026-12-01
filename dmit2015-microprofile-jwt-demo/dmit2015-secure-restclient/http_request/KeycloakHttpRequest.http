@@ -48,3 +48,10 @@ client_id={{jwtClient}}&client_secret={{jwtClientSecret}}&refresh_token={{user1_
 
 GET http://localhost:8090/restapi/students
 Authorization: Bearer {{user1_access_token}}
+
+### 7. Try Refreshing Token - After Logout
+# Expected: HTTP 400 Bad Request with "invalid_grant" because the assoicated Keycloak session has ended.
+POST {{keycloakserver}}/realms/{{realm}}/protocol/openid-connect/token
+Content-Type: application/x-www-form-urlencoded
+
+client_id={{jwtClient}}&client_secret={{jwtClientSecret}}&grant_type=refresh_token&refresh_token={{user1_refresh_token}}
