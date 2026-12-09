@@ -9,7 +9,7 @@
 
         <properties>
             <property name="jakarta.persistence.schema-generation.database.action"
-                      value="drop"/>
+                      value="none"/>
 
             <property name="hibernate.jdbc.batch_size" value="50" />
         </properties>
